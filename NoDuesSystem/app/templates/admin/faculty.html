@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="card mx-auto mt-5">
+        <div class="card-header bg-primary text-white text-center">
+            <h1 class="h3 mb-0">Manage Faculty</h1>
+        </div>
+        <div class="card-body">
+            {% if faculty %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Username</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Department</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for f in faculty %}
+                        <tr>
+                            <td>{{ f.id }}</td>
+                            <td>{{ f.user.username }}</td>
+                            <td>{{ f.user.email }}</td>
+                            <td>{{ f.department }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted text-center">No faculty records found.</p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

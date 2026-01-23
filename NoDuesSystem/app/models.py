@@ -1,0 +1,41 @@
+from app import db
+from werkzeug.security import generate_password_hash, check_password_hash
+from flask_login import UserMixin
+
+class User(UserMixin, db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(64), index=True, unique=True)
+    email = db.Column(db.String(120), index=True, unique=True)
+    password_hash = db.Column(db.String(128))
+    role = db.Column(db.String(10), index=True)
+
+    def __repr__(self):
+        return '<User {}>'.format(self.username)
+
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password):
+        return check_password_hash(self.password_hash, password)
+
+class Student(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'))
+    enrollment_no = db.Column(db.String(20), unique=True, nullable=False)
+    branch = db.Column(db.String(50), nullable=False)
+    year = db.Column(db.Integer, nullable=False)
+    nodues = db.relationship('NoDues', backref='student', lazy='dynamic')
+
+class Faculty(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'))
+    department = db.Column(db.String(50), nullable=False)
+    nodues = db.relationship('NoDues', backref='faculty', lazy='dynamic')
+
+class NoDues(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    student_id = db.Column(db.Integer, db.ForeignKey('student.id'))
+    faculty_id = db.Column(db.Integer, db.ForeignKey('faculty.id'))
+    status = db.Column(db.String(20), default='Pending')
+    file_path = db.Column(db.String(200))
+

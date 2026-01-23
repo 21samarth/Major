@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="card mx-auto mt-5">
+        <div class="card-header bg-primary text-white text-center">
+            <h1 class="h3 mb-0">Student Dashboard</h1>
+        </div>
+        <div class="card-body">
+            <p class="lead text-center mb-4">Welcome, {{ current_user.username }}!</p>
+            
+            <div class="text-center mb-4">
+                <a href="{{ url_for('apply_nodues') }}" class="btn btn-primary">Apply for No Dues</a>
+            </div>
+
+            <h2 class="h4 mb-3">Your No Dues Requests</h2>
+            {% if nodues %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th scope="col">Faculty</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">File</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for nd in nodues %}
+                        <tr>
+                            <td>{{ nd.faculty.user.username }}</td>
+                            <td>{{ nd.status }}</td>
+                            <td><a href="{{ url_for('static', filename='uploads/' + nd.file_path.split('/')[-1]) }}" class="btn btn-sm btn-info">View File</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted text-center">You have no pending no dues requests.</p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

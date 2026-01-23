@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="card mx-auto mt-5">
+        <div class="card-header bg-primary text-white text-center">
+            <h1 class="h3 mb-0">Manage Students</h1>
+        </div>
+        <div class="card-body">
+            {% if students %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Username</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Enrollment No</th>
+                            <th scope="col">Branch</th>
+                            <th scope="col">Year</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td>{{ student.id }}</td>
+                            <td>{{ student.user.username }}</td>
+                            <td>{{ student.user.email }}</td>
+                            <td>{{ student.enrollment_no }}</td>
+                            <td>{{ student.branch }}</td>
+                            <td>{{ student.year }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted text-center">No student records found.</p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
