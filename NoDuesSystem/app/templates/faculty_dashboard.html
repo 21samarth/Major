@@ -21,7 +21,6 @@
                     </thead>
                     <tbody>
                         {% for nd in nodues %}
-                        {% if nd.status == 'Pending' %}
                         <tr>
                             <td>{{ nd.student.user.username }}</td>
                             <td><a href="{{ url_for('static', filename='uploads/' + nd.file_path.split('/')[-1]) }}" class="btn btn-sm btn-info">View File</a></td>
@@ -30,7 +29,6 @@
                                 <a href="{{ url_for('reject_nodues', id=nd.id) }}" class="btn btn-sm btn-danger">Reject</a>
                             </td>
                         </tr>
-                        {% endif %}
                         {% endfor %}
                     </tbody>
                 </table>

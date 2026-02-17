@@ -9,15 +9,15 @@ import os
 from app.decorators import role_required
 
 @app.route('/')
-@app.route('/index')
+@app.route('/dashboard')
 @login_required
 def index():
-    return render_template('index.html', title='Home')
+    return render_template('dashboard.html', title='Home')
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if current_user.is_authenticated:
-        return redirect(url_for('index'))
+        return redirect(url_for('dashboard'))
     form = LoginForm()
     if form.validate_on_submit():
         user = User.query.filter_by(username=form.username.data).first()
@@ -27,7 +27,7 @@ def login():
         login_user(user, remember=form.remember_me.data)
         next_page = request.args.get('next')
         if not next_page or urlsplit(next_page).netloc != '':
-            next_page = url_for('index')
+            next_page = url_for('dashboard')
         return redirect(next_page)
     return render_template('login.html', title='Sign In', form=form)
 
@@ -57,11 +57,11 @@ def dashboard():
         nodues = NoDues.query.filter_by(student_id=current_user.id).all()
         return render_template('student_dashboard.html', title='Dashboard', nodues=nodues)
     elif current_user.role == 'faculty':
-        nodues = NoDues.query.filter_by(faculty_id=current_user.id).all()
-        return render_template('faculty_dashboard.html', title='Dashboard', nodues=nodues)
+            nodues = NoDues.query.filter_by(faculty_id=current_user.id, status='Pending').all()
+            return render_template('faculty_dashboard.html', title='Dashboard', nodues=nodues)   
     elif current_user.role == 'admin':
-        return redirect(url_for('admin_dashboard'))
-    return render_template('dashboard.html', title='Dashboard')
+        return redirect('/admin')
+    return render_template('admin_dashboard.html', title='Dashboard')
 
 @app.route('/apply_nodues', methods=['GET', 'POST'])
 @login_required
@@ -105,7 +105,7 @@ def reject_nodues(id):
 @login_required
 @role_required('admin')
 def admin_dashboard():
-    return render_template('admin/index.html', title='Admin Dashboard')
+    return render_template('admin_dashboard.html', title='Admin Dashboard')
 
 @app.route('/admin/students')
 @login_required

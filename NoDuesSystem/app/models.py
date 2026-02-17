@@ -29,6 +29,7 @@ class Student(db.Model):
 class Faculty(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'))
+    user = db.relationship('User', backref='faculty_profile', lazy=True)
     department = db.Column(db.String(50), nullable=False)
     nodues = db.relationship('NoDues', backref='faculty', lazy='dynamic')
 
