@@ -1,3 +1,4 @@
+import os
 from app import db
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import UserMixin
@@ -21,6 +22,7 @@ class User(UserMixin, db.Model):
 class Student(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'))
+    user = db.relationship('User', backref=db.backref('student_profile', uselist=False), lazy=True)
     enrollment_no = db.Column(db.String(20), unique=True, nullable=False)
     branch = db.Column(db.String(50), nullable=False)
     year = db.Column(db.Integer, nullable=False)
@@ -29,7 +31,7 @@ class Student(db.Model):
 class Faculty(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'))
-    user = db.relationship('User', backref='faculty_profile', lazy=True)
+    user = db.relationship('User', backref=db.backref('faculty_profile', uselist=False), lazy=True)
     department = db.Column(db.String(50), nullable=False)
     nodues = db.relationship('NoDues', backref='faculty', lazy='dynamic')
 
@@ -40,3 +42,6 @@ class NoDues(db.Model):
     status = db.Column(db.String(20), default='Pending')
     file_path = db.Column(db.String(200))
 
+    @property
+    def file_name(self):
+        return os.path.basename(self.file_path) if self.file_path else ''

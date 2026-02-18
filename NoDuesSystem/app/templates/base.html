@@ -18,18 +18,32 @@
     <body>
         <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
             <div class="container-fluid">
-                <a class="navbar-brand" href="{{ url_for('index') }}">No Dues System</a>
+                <a class="navbar-brand" href="{{ url_for('dashboard') if current_user.is_authenticated else url_for('index') }}">No Dues System</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="navbarNav">
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        {% if current_user.is_authenticated and current_user.role == 'student' %}
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('index') }}">Home</a>
+                            <a class="nav-link" href="{{ url_for('student_dashboard') }}">Dashboard</a>
                         </li>
-                        {% if not current_user.is_anonymous %}
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
+                            <a class="nav-link" href="{{ url_for('apply_nodues') }}">Apply No Dues</a>
+                        </li>
+                        {% elif current_user.is_authenticated and current_user.role == 'faculty' %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('faculty_dashboard') }}">Dashboard</a>
+                        </li>
+                        {% elif current_user.is_authenticated and current_user.role == 'admin' %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('admin_nodues') }}">No Dues</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('admin_students') }}">Students</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('admin_faculty') }}">Faculty</a>
                         </li>
                         {% endif %}
                     </ul>

@@ -1,23 +1,14 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>No Dues System</title>
-    <style>
-        body {
-            font-family: sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #f4f4f4;
-        }
-        h1 {
-            text-align: center;
-            color: #333;
-        }
-    </style>
-</head>
-<body>
-    <h1>Welcome to the No Dues System</h1>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="card mx-auto mt-5">
+        <div class="card-header bg-primary text-white text-center">
+            <h1 class="h3 mb-0">No Dues Management System</h1>
+        </div>
+        <div class="card-body text-center">
+            <p class="lead">Track and process no dues requests with role-based workflows.</p>
+            <a class="btn btn-primary" href="{{ url_for('login') }}">Sign In</a>
+            <a class="btn btn-outline-secondary" href="{{ url_for('register') }}">Register</a>
+        </div>
+    </div>
+{% endblock %}

@@ -26,9 +26,15 @@
                     <tbody>
                         {% for nd in nodues %}
                         <tr>
-                            <td>{{ nd.faculty.user.username }}</td>
+                            <td>{{ nd.faculty.user.username if nd.faculty and nd.faculty.user else 'N/A' }}</td>
                             <td>{{ nd.status }}</td>
-                            <td><a href="{{ url_for('static', filename='uploads/' + nd.file_path.split('/')[-1]) }}" class="btn btn-sm btn-info">View File</a></td>
+                            <td>
+                                {% if nd.file_name %}
+                                <a href="{{ url_for('static', filename='uploads/' + nd.file_name) }}" class="btn btn-sm btn-info">View File</a>
+                                {% else %}
+                                <span class="text-muted">No file</span>
+                                {% endif %}
+                            </td>
                         </tr>
                         {% endfor %}
                     </tbody>

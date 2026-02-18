@@ -15,6 +15,7 @@
                     <thead>
                         <tr>
                             <th scope="col">Student</th>
+                            <th scope="col">Status</th>
                             <th scope="col">File</th>
                             <th scope="col">Action</th>
                         </tr>
@@ -22,11 +23,28 @@
                     <tbody>
                         {% for nd in nodues %}
                         <tr>
-                            <td>{{ nd.student.user.username }}</td>
-                            <td><a href="{{ url_for('static', filename='uploads/' + nd.file_path.split('/')[-1]) }}" class="btn btn-sm btn-info">View File</a></td>
+                            <td>{{ nd.student.user.username if nd.student and nd.student.user else 'N/A' }}</td>
+                            <td>{{ nd.status }}</td>
                             <td>
-                                <a href="{{ url_for('approve_nodues', id=nd.id) }}" class="btn btn-sm btn-success me-2">Approve</a>
-                                <a href="{{ url_for('reject_nodues', id=nd.id) }}" class="btn btn-sm btn-danger">Reject</a>
+                                {% if nd.file_name %}
+                                <a href="{{ url_for('static', filename='uploads/' + nd.file_name) }}" class="btn btn-sm btn-info">View File</a>
+                                {% else %}
+                                <span class="text-muted">No file</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if nd.status == 'Pending' %}
+                                <form action="{{ url_for('approve_nodues', nodues_id=nd.id) }}" method="post" class="d-inline">
+                                    {{ action_form.hidden_tag() }}
+                                    <button type="submit" class="btn btn-sm btn-success me-2">Approve</button>
+                                </form>
+                                <form action="{{ url_for('reject_nodues', nodues_id=nd.id) }}" method="post" class="d-inline">
+                                    {{ action_form.hidden_tag() }}
+                                    <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                                </form>
+                                {% else %}
+                                <span class="text-muted">Reviewed</span>
+                                {% endif %}
                             </td>
                         </tr>
                         {% endfor %}

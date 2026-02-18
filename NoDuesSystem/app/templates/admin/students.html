@@ -6,6 +6,9 @@
             <h1 class="h3 mb-0">Manage Students</h1>
         </div>
         <div class="card-body">
+            <div class="d-flex justify-content-end mb-3">
+                <a href="{{ url_for('admin_create_student') }}" class="btn btn-success">Add Student</a>
+            </div>
             {% if students %}
             <div class="table-responsive">
                 <table class="table table-bordered table-striped">
@@ -17,17 +20,25 @@
                             <th scope="col">Enrollment No</th>
                             <th scope="col">Branch</th>
                             <th scope="col">Year</th>
+                            <th scope="col">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for student in students %}
                         <tr>
                             <td>{{ student.id }}</td>
-                            <td>{{ student.user.username }}</td>
-                            <td>{{ student.user.email }}</td>
+                            <td>{{ student.user.username if student.user else 'N/A' }}</td>
+                            <td>{{ student.user.email if student.user else 'N/A' }}</td>
                             <td>{{ student.enrollment_no }}</td>
                             <td>{{ student.branch }}</td>
                             <td>{{ student.year }}</td>
+                            <td>
+                                <a href="{{ url_for('admin_edit_student', student_id=student.id) }}" class="btn btn-sm btn-warning me-2">Edit</a>
+                                <form action="{{ url_for('admin_delete_student', student_id=student.id) }}" method="post" class="d-inline">
+                                    {{ action_form.hidden_tag() }}
+                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this student?');">Delete</button>
+                                </form>
+                            </td>
                         </tr>
                         {% endfor %}
                     </tbody>
