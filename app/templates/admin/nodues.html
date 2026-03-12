@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="card mx-auto mt-5">
+        <div class="card-header bg-primary text-white text-center">
+            <h1 class="h3 mb-0">Manage No Dues Requests</h1>
+        </div>
+        <div class="card-body">
+            <div class="d-flex justify-content-end mb-3">
+                <a href="{{ url_for('admin_create_nodues') }}" class="btn btn-success">Add No Dues</a>
+            </div>
+            {% if nodues %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Student</th>
+                            <th scope="col">Faculty</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">File</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for nd in nodues %}
+                        <tr>
+                            <td>{{ nd.id }}</td>
+                            <td>{{ nd.student.user.username if nd.student and nd.student.user else 'N/A' }}</td>
+                            <td>{{ nd.faculty.user.username if nd.faculty and nd.faculty.user else 'N/A' }}</td>
+                            <td>{{ nd.status }}</td>
+                            <td>
+                                <a href="{{ url_for('nodues_detail', nodues_id=nd.id) }}" class="btn btn-sm btn-primary me-2">Open</a>
+                                {% if nd.file_name %}
+                                <a href="{{ url_for('static', filename='uploads/' + nd.file_name) }}" class="btn btn-sm btn-info">View File</a>
+                                {% else %}
+                                <span class="text-muted">No file</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('admin_edit_nodues', nodues_id=nd.id) }}" class="btn btn-sm btn-warning me-2">Edit</a>
+                                <form action="{{ url_for('admin_delete_nodues', nodues_id=nd.id) }}" method="post" class="d-inline">
+                                    {{ action_form.hidden_tag() }}
+                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this request?');">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted text-center">No no dues requests found.</p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="card mx-auto mt-5">
+        <div class="card-header bg-primary text-white text-center">
+            <h1 class="h3 mb-0">Dashboard</h1>
+        </div>
+        <div class="card-body text-center">
+            <p class="lead">Welcome, {{ current_user.username }}!</p>
+        </div>
+    </div>
+{% endblock %}
