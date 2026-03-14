@@ -1,8 +1,9 @@
 import os
 import uuid
+from io import BytesIO
 from urllib.parse import urlsplit
 
-from flask import abort, flash, redirect, render_template, request, url_for
+from flask import abort, flash, redirect, render_template, request, send_file, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 from werkzeug.utils import secure_filename
 
@@ -14,11 +15,13 @@ from app.forms import (
     AdminNoDuesCreateForm,
     AdminNoDuesEditForm,
     AdminStudentForm,
+    CommentForm,
     LoginForm,
     NoDuesForm,
     RegistrationForm,
 )
-from app.models import Faculty, NoDues, Student, User
+from app.models import Faculty, NoDues, NoDuesComment, Student, User
+from app.pdf_generator import generate_nodues_pdf
 
 ALLOWED_UPLOAD_EXTENSIONS = {"pdf", "png", "jpg", "jpeg", "doc", "docx"}
 
@@ -35,6 +38,17 @@ def _role_dashboard_endpoint(user):
 
 def _allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_UPLOAD_EXTENSIONS
+
+
+def _normalize_http_url(value):
+    if value is None:
+        return None
+    value = value.strip()
+    if not value:
+        return None
+    if value.startswith(("http://", "https://")):
+        return value
+    return f"https://{value}"
 
 
 def _username_taken(username, exclude_user_id=None):
@@ -173,7 +187,13 @@ def apply_nodues():
         destination = os.path.join(app.config["UPLOAD_FOLDER"], safe_name)
         upload.save(destination)
 
-        nodues = NoDues(student_id=student.id, faculty_id=form.faculty.data, file_path=safe_name)
+        nodues = NoDues(
+            student_id=student.id,
+            faculty_id=form.faculty.data,
+            file_path=safe_name,
+            github_link=_normalize_http_url(form.github_link.data),
+            final_description=form.final_description.data.strip(),
+        )
         db.session.add(nodues)
         db.session.commit()
         flash("No dues request submitted successfully.")
@@ -200,6 +220,35 @@ def faculty_dashboard():
         nodues=nodues,
         action_form=action_form,
     )
+
+
+@app.route("/faculty/nodues/open", methods=["POST"])
+@login_required
+@role_required("faculty")
+def faculty_open_nodues():
+    form = ActionForm()
+    if not form.validate_on_submit():
+        abort(400)
+
+    selected = request.form.getlist("nodues_id")
+    if len(selected) != 1:
+        flash("Please select exactly one project to open.")
+        return redirect(url_for("faculty_dashboard"))
+
+    try:
+        nodues_id = int(selected[0])
+    except (TypeError, ValueError):
+        abort(400)
+
+    faculty = Faculty.query.filter_by(user_id=current_user.id).first()
+    if faculty is None:
+        abort(403)
+
+    nodues = NoDues.query.get_or_404(nodues_id)
+    if nodues.faculty_id != faculty.id:
+        abort(403)
+
+    return redirect(url_for("nodues_detail", nodues_id=nodues.id))
 
 
 def _review_nodues_request(nodues_id, status):
@@ -239,6 +288,79 @@ def reject_nodues(nodues_id):
     if not form.validate_on_submit():
         abort(400)
     return _review_nodues_request(nodues_id, "Rejected")
+
+
+@app.route("/nodues/<int:nodues_id>", methods=["GET", "POST"])
+@login_required
+def nodues_detail(nodues_id):
+    nodues = NoDues.query.get_or_404(nodues_id)
+    back_url = url_for("dashboard")
+
+    if current_user.role == "student":
+        student = Student.query.filter_by(user_id=current_user.id).first()
+        if student is None or nodues.student_id != student.id:
+            abort(403)
+        back_url = url_for("student_dashboard")
+    elif current_user.role == "faculty":
+        faculty = Faculty.query.filter_by(user_id=current_user.id).first()
+        if faculty is None or nodues.faculty_id != faculty.id:
+            abort(403)
+        back_url = url_for("faculty_dashboard")
+    elif current_user.role == "admin":
+        back_url = url_for("admin_nodues")
+    else:
+        abort(403)
+
+    comment_form = CommentForm()
+    if comment_form.validate_on_submit():
+        comment = NoDuesComment(
+            nodues_id=nodues.id,
+            author_user_id=current_user.id,
+            body=comment_form.body.data.strip(),
+        )
+        db.session.add(comment)
+        db.session.commit()
+        flash("Comment added.")
+        return redirect(url_for("nodues_detail", nodues_id=nodues.id))
+
+    comments = nodues.comments.order_by(NoDuesComment.created_at.asc(), NoDuesComment.id.asc()).all()
+    return render_template(
+        "nodues_detail.html",
+        title=f"Request #{nodues.id}",
+        nodues=nodues,
+        back_url=back_url,
+        comments=comments,
+        comment_form=comment_form,
+    )
+
+
+@app.route("/nodues/<int:nodues_id>/pdf")
+@login_required
+def nodues_pdf(nodues_id):
+    nodues = NoDues.query.get_or_404(nodues_id)
+
+    if current_user.role == "student":
+        student = Student.query.filter_by(user_id=current_user.id).first()
+        if student is None or nodues.student_id != student.id:
+            abort(403)
+    elif current_user.role == "faculty":
+        faculty = Faculty.query.filter_by(user_id=current_user.id).first()
+        if faculty is None or nodues.faculty_id != faculty.id:
+            abort(403)
+    elif current_user.role == "admin":
+        pass
+    else:
+        abort(403)
+
+    comments = nodues.comments.order_by(NoDuesComment.created_at.asc(), NoDuesComment.id.asc()).all()
+    pdf_bytes = generate_nodues_pdf(nodues, comments)
+
+    return send_file(
+        BytesIO(pdf_bytes),
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name=f"nodues_{nodues.id}.pdf",
+    )
 
 
 @app.route("/admin")
@@ -511,6 +633,8 @@ def admin_create_nodues():
             faculty_id=form.faculty.data,
             status=form.status.data,
             file_path=file_name,
+            github_link=_normalize_http_url(form.github_link.data),
+            final_description=(form.final_description.data or "").strip() or None,
         )
         db.session.add(nodues)
         db.session.commit()
@@ -539,11 +663,15 @@ def admin_edit_nodues(nodues_id):
         form.student.data = nodues.student_id
         form.faculty.data = nodues.faculty_id
         form.status.data = nodues.status
+        form.github_link.data = nodues.github_link or ""
+        form.final_description.data = nodues.final_description or ""
 
     if form.validate_on_submit():
         nodues.student_id = form.student.data
         nodues.faculty_id = form.faculty.data
         nodues.status = form.status.data
+        nodues.github_link = _normalize_http_url(form.github_link.data)
+        nodues.final_description = (form.final_description.data or "").strip() or None
         if form.file.data and form.file.data.filename:
             upload = form.file.data
             safe_original = secure_filename(upload.filename)

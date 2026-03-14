@@ -37,6 +37,7 @@
                                 {% endif %}
                             </td>
                             <td>
+                                <a href="{{ url_for('nodues_detail', nodues_id=nd.id) }}" class="btn btn-sm btn-outline-primary me-2">Open</a>
                                 <a href="{{ url_for('admin_edit_nodues', nodues_id=nd.id) }}" class="btn btn-sm btn-warning me-2">Edit</a>
                                 <form action="{{ url_for('admin_delete_nodues', nodues_id=nd.id) }}" method="post" class="d-inline">
                                     {{ action_form.hidden_tag() }}

@@ -30,6 +30,20 @@
                     {% endfor %}
                 </div>
                 <div class="mb-3">
+                    {{ form.github_link.label(class="form-label") }}
+                    {{ form.github_link(class="form-control", placeholder="https://github.com/username/repo") }}
+                    {% for error in form.github_link.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                <div class="mb-3">
+                    {{ form.final_description.label(class="form-label") }}
+                    {{ form.final_description(class="form-control", rows="4", placeholder="Final project description") }}
+                    {% for error in form.final_description.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                <div class="mb-3">
                     {{ form.file.label(class="form-label") }}
                     {{ form.file(class="form-control") }}
                 </div>

@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, PasswordField, BooleanField, SubmitField, SelectField, IntegerField
-from wtforms.validators import DataRequired, Email, EqualTo, ValidationError, NumberRange, Optional
+from wtforms import BooleanField, PasswordField, SelectField, StringField, SubmitField, TextAreaField
+from wtforms.validators import DataRequired, Email, EqualTo, Length, Optional, ValidationError
 from flask_wtf.file import FileField, FileRequired
 from app.models import User
 
@@ -30,12 +30,19 @@ class RegistrationForm(FlaskForm):
 
 class NoDuesForm(FlaskForm):
     faculty = SelectField('Faculty', coerce=int, validators=[DataRequired()])
+    github_link = StringField("GitHub Link", validators=[DataRequired(), Length(max=500)])
+    final_description = TextAreaField("Final Description", validators=[DataRequired(), Length(max=2000)])
     file = FileField('File', validators=[FileRequired()])
     submit = SubmitField('Apply')
 
 
 class ActionForm(FlaskForm):
     submit = SubmitField('Submit')
+
+
+class CommentForm(FlaskForm):
+    body = TextAreaField("Comment", validators=[DataRequired(), Length(max=2000)])
+    submit = SubmitField("Add Comment")
 
 
 class AdminNoDuesEditForm(FlaskForm):
@@ -46,6 +53,8 @@ class AdminNoDuesEditForm(FlaskForm):
         choices=[('Pending', 'Pending'), ('Approved', 'Approved'), ('Rejected', 'Rejected')],
         validators=[DataRequired()],
     )
+    github_link = StringField("GitHub Link", validators=[Optional(), Length(max=500)])
+    final_description = TextAreaField("Final Description", validators=[Optional(), Length(max=2000)])
     file = FileField('Replace File (Optional)', validators=[Optional()])
     submit = SubmitField('Update')
 
@@ -56,7 +65,12 @@ class AdminStudentForm(FlaskForm):
     password = PasswordField('Password')
     enrollment_no = StringField('Enrollment No', validators=[DataRequired()])
     branch = StringField('Branch', validators=[DataRequired()])
-    year = IntegerField('Year', validators=[DataRequired(), NumberRange(min=1, max=8)])
+    year = SelectField(
+        'Year',
+        choices=[(1, '1'), (2, '2'), (3, '3'), (4, '4')],
+        coerce=int,
+        validators=[DataRequired()],
+    )
     submit = SubmitField('Save')
 
 
@@ -76,5 +90,7 @@ class AdminNoDuesCreateForm(FlaskForm):
         choices=[('Pending', 'Pending'), ('Approved', 'Approved'), ('Rejected', 'Rejected')],
         validators=[DataRequired()],
     )
+    github_link = StringField("GitHub Link", validators=[Optional(), Length(max=500)])
+    final_description = TextAreaField("Final Description", validators=[Optional(), Length(max=2000)])
     file = FileField('File (Optional)', validators=[Optional()])
     submit = SubmitField('Create')

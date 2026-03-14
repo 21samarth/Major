@@ -10,10 +10,16 @@
             
             <h2 class="h4 mb-3">Pending No Dues Requests</h2>
             {% if nodues %}
+            <form id="open-nodues-form" action="{{ url_for('faculty_open_nodues') }}" method="post" class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                {{ action_form.hidden_tag() }}
+                <button type="submit" class="btn btn-outline-primary">Open Selected</button>
+                <span class="text-muted small">Select exactly one project to open.</span>
+            </form>
             <div class="table-responsive">
                 <table class="table table-bordered table-striped">
                     <thead>
                         <tr>
+                            <th scope="col">Select</th>
                             <th scope="col">Student</th>
                             <th scope="col">Status</th>
                             <th scope="col">File</th>
@@ -23,6 +29,9 @@
                     <tbody>
                         {% for nd in nodues %}
                         <tr>
+                            <td>
+                                <input class="form-check-input" type="checkbox" name="nodues_id" value="{{ nd.id }}" form="open-nodues-form">
+                            </td>
                             <td>{{ nd.student.user.username if nd.student and nd.student.user else 'N/A' }}</td>
                             <td>{{ nd.status }}</td>
                             <td>

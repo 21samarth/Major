@@ -21,6 +21,14 @@
                     {{ form.status(class="form-select") }}
                 </div>
                 <div class="mb-3">
+                    {{ form.github_link.label(class="form-label") }}
+                    {{ form.github_link(class="form-control", placeholder="https://github.com/username/repo") }}
+                </div>
+                <div class="mb-3">
+                    {{ form.final_description.label(class="form-label") }}
+                    {{ form.final_description(class="form-control", rows="4", placeholder="Final project description") }}
+                </div>
+                <div class="mb-3">
                     {{ form.file.label(class="form-label") }}
                     {{ form.file(class="form-control") }}
                 </div>

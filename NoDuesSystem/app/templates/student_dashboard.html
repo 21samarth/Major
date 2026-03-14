@@ -21,6 +21,7 @@
                             <th scope="col">Faculty</th>
                             <th scope="col">Status</th>
                             <th scope="col">File</th>
+                            <th scope="col">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -34,6 +35,10 @@
                                 {% else %}
                                 <span class="text-muted">No file</span>
                                 {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('nodues_detail', nodues_id=nd.id) }}" class="btn btn-sm btn-outline-primary me-2">Open</a>
+                                <a href="{{ url_for('nodues_pdf', nodues_id=nd.id) }}" class="btn btn-sm btn-outline-secondary">PDF</a>
                             </td>
                         </tr>
                         {% endfor %}
