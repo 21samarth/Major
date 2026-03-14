@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="card mx-auto mt-5" style="max-width: 980px;">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h1 class="h3 mb-0">Request #{{ nodues.id }}</h1>
+                <div class="small opacity-75">Status: {{ nodues.status }}</div>
+            </div>
+            <a href="{{ back_url }}" class="btn btn-light btn-sm">Back</a>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-lg-6">
+                    <div class="border rounded-3 p-3 bg-light">
+                        <div class="fw-semibold mb-2">Request Details</div>
+                        <div class="d-flex justify-content-between border-bottom py-2">
+                            <span class="text-muted">Student</span>
+                            <span>{{ nodues.student.user.username if nodues.student and nodues.student.user else 'N/A' }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between border-bottom py-2">
+                            <span class="text-muted">Faculty</span>
+                            <span>{{ nodues.faculty.user.username if nodues.faculty and nodues.faculty.user else 'N/A' }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2">
+                            <span class="text-muted">Status</span>
+                            <span class="fw-semibold">{{ nodues.status }}</span>
+                        </div>
+                        <div class="border-top pt-3 mt-2">
+                            <div class="text-muted small mb-1">GitHub Link</div>
+                            {% if nodues.github_link %}
+                            <a href="{{ nodues.github_link }}" target="_blank" rel="noopener">{{ nodues.github_link }}</a>
+                            {% else %}
+                            <div class="text-muted">Not provided.</div>
+                            {% endif %}
+
+                            <div class="text-muted small mt-3 mb-1">Final Description</div>
+                            <div class="bg-white border rounded-3 p-2" style="white-space: pre-wrap;">{{ nodues.final_description or 'Not provided.' }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="border rounded-3 p-3 bg-light h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="fw-semibold mb-2">Uploaded File</div>
+                            {% if nodues.file_name %}
+                            <div class="text-muted small mb-3">{{ nodues.file_name }}</div>
+                            {% else %}
+                            <div class="text-muted small mb-3">No file uploaded.</div>
+                            {% endif %}
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a href="{{ url_for('nodues_pdf', nodues_id=nodues.id) }}" class="btn btn-outline-primary btn-sm">Download PDF</a>
+                            {% if nodues.file_name %}
+                            <a href="{{ url_for('static', filename='uploads/' + nodues.file_name) }}" class="btn btn-info btn-sm">View File</a>
+                            {% endif %}
+                            {% if current_user.role == 'faculty' and nodues.status == 'Pending' %}
+                            <form action="{{ url_for('approve_nodues', nodues_id=nodues.id) }}" method="post" class="d-inline">
+                                {{ action_form.hidden_tag() }}
+                                <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                            </form>
+                            <form action="{{ url_for('reject_nodues', nodues_id=nodues.id) }}" method="post" class="d-inline">
+                                {{ action_form.hidden_tag() }}
+                                <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <h2 class="h5 mb-0">Comments</h2>
+                    <span class="text-muted small">{{ comments|length }} total</span>
+                </div>
+
+                <div class="border rounded-3 p-3 bg-light">
+                    {% if comments %}
+                    <div class="d-flex flex-column gap-3">
+                        {% for comment in comments %}
+                        <div class="bg-white border rounded-3 p-3">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                                <div class="fw-semibold">
+                                    {{ comment.author.username if comment.author else 'Unknown' }}
+                                    {% if comment.author and comment.author.role %}
+                                    <span class="badge text-bg-secondary ms-2">{{ comment.author.role }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="text-muted small">
+                                    {{ comment.created_at.strftime('%Y-%m-%d %H:%M') if comment.created_at else '' }}
+                                </div>
+                            </div>
+                            <div class="text-body" style="white-space: pre-wrap;">{{ comment.body }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-muted">No comments yet.</div>
+                    {% endif %}
+
+                    <hr class="my-4">
+
+                    <form method="post" class="d-flex flex-column gap-2">
+                        {{ comment_form.hidden_tag() }}
+                        {{ comment_form.body.label(class="form-label mb-0") }}
+                        {{ comment_form.body(class="form-control", rows="3", placeholder="Write a comment...") }}
+                        {% for error in comment_form.body.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                        <div class="d-flex justify-content-end">
+                            {{ comment_form.submit(class="btn btn-primary btn-sm") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
