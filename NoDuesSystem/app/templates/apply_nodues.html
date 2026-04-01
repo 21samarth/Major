@@ -16,6 +16,20 @@
                     {% endfor %}
                 </div>
                 <div class="mb-3">
+                    {{ form.subject_code.label(class="form-label") }}
+                    {{ form.subject_code(class="form-control", placeholder="BT 101") }}
+                    {% for error in form.subject_code.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                <div class="mb-3">
+                    {{ form.subject_name.label(class="form-label") }}
+                    {{ form.subject_name(class="form-control", placeholder="Engineering Chemistry") }}
+                    {% for error in form.subject_name.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                <div class="mb-3">
                     {{ form.github_link.label(class="form-label") }}
                     {{ form.github_link(class="form-control", placeholder="https://github.com/username/repo") }}
                     {% for error in form.github_link.errors %}

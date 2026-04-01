@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="card mx-auto mt-5" style="max-width: 860px;">
+        <div class="card-header bg-primary text-white text-center">
+            <h1 class="h3 mb-0">PDF Template</h1>
+        </div>
+        <div class="card-body">
+            <p class="text-muted mb-4">These values control the academic no dues PDF layout and can be updated at any time by the admin.</p>
+            <form method="post">
+                {{ form.hidden_tag() }}
+                <div class="row g-3">
+                    <div class="col-md-12">
+                        {{ form.institution_name.label(class="form-label") }}
+                        {{ form.institution_name(class="form-control") }}
+                    </div>
+                    <div class="col-md-12">
+                        {{ form.department_name.label(class="form-label") }}
+                        {{ form.department_name(class="form-control") }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.form_title.label(class="form-label") }}
+                        {{ form.form_title(class="form-control") }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.session_line.label(class="form-label") }}
+                        {{ form.session_line(class="form-control") }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.set_line.label(class="form-label") }}
+                        {{ form.set_line(class="form-control") }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.course_line.label(class="form-label") }}
+                        {{ form.course_line(class="form-control") }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.student_name_label.label(class="form-label") }}
+                        {{ form.student_name_label(class="form-control") }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.enrollment_label.label(class="form-label") }}
+                        {{ form.enrollment_label(class="form-control") }}
+                    </div>
+                    <div class="col-md-12">
+                        {{ form.dues_heading.label(class="form-label") }}
+                        {{ form.dues_heading(class="form-control") }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.subject_header.label(class="form-label") }}
+                        {{ form.subject_header(class="form-control") }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.faculty_header.label(class="form-label") }}
+                        {{ form.faculty_header(class="form-control") }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.footer_label.label(class="form-label") }}
+                        {{ form.footer_label(class="form-control") }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.assignment_header.label(class="form-label") }}
+                        {{ form.assignment_header(class="form-control") }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.lab_header.label(class="form-label") }}
+                        {{ form.lab_header(class="form-control") }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.quiz_header.label(class="form-label") }}
+                        {{ form.quiz_header(class="form-control") }}
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mt-4">
+                    {{ form.submit(class="btn btn-primary") }}
+                    <a href="{{ url_for('admin_nodues') }}" class="btn btn-secondary">Back</a>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

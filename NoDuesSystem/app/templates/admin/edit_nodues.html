@@ -22,12 +22,51 @@
                     <div class="text-danger small">{{ error }}</div>
                     {% endfor %}
                 </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        {{ form.subject_code.label(class="form-label") }}
+                        {{ form.subject_code(class="form-control", placeholder="BT 101") }}
+                        {% for error in form.subject_code.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="col-md-8">
+                        {{ form.subject_name.label(class="form-label") }}
+                        {{ form.subject_name(class="form-control", placeholder="Engineering Chemistry") }}
+                        {% for error in form.subject_name.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
                 <div class="mb-3">
                     {{ form.status.label(class="form-label") }}
                     {{ form.status(class="form-select") }}
                     {% for error in form.status.errors %}
                     <div class="text-danger small">{{ error }}</div>
                     {% endfor %}
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        {{ form.assignment_dues.label(class="form-label") }}
+                        {{ form.assignment_dues(class="form-control", placeholder="Approved") }}
+                        {% for error in form.assignment_dues.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.lab_dues.label(class="form-label") }}
+                        {{ form.lab_dues(class="form-control", placeholder="Approved") }}
+                        {% for error in form.lab_dues.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.quiz_dues.label(class="form-label") }}
+                        {{ form.quiz_dues(class="form-control", placeholder="Pending") }}
+                        {% for error in form.quiz_dues.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
                 </div>
                 <div class="mb-3">
                     {{ form.github_link.label(class="form-label") }}

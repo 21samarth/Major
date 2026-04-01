@@ -21,6 +21,7 @@
                         <tr>
                             <th scope="col">Select</th>
                             <th scope="col">Student</th>
+                            <th scope="col">Subject</th>
                             <th scope="col">Status</th>
                             <th scope="col">File</th>
                             <th scope="col">Action</th>
@@ -33,6 +34,7 @@
                                 <input class="form-check-input" type="checkbox" name="nodues_id" value="{{ nd.id }}" form="open-nodues-form">
                             </td>
                             <td>{{ nd.student.user.username if nd.student and nd.student.user else 'N/A' }}</td>
+                            <td>{{ nd.subject_label }}</td>
                             <td>{{ nd.status }}</td>
                             <td>
                                 {% if nd.file_name %}

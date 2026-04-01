@@ -1,0 +1,14 @@
+/*
+ * Tailwind CLI is not installed in this checkout.
+ * The Flask app uses inline Bootstrap-based styles, so a minimal
+ * placeholder stylesheet keeps asset builds deterministic.
+ * Source directives retained below for future Tailwind compilation.
+ */
+
+:root {}
+
+/*
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+*/

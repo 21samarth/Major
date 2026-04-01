@@ -4,8 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "build": "node_modules/.bin/tailwindcss -i ./app/static/css/input.css -o ./app/static/css/output.css",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "node ./scripts/build-css.cjs",
+    "test": ".\\venv\\Scripts\\python.exe -c \"import runpy; runpy.run_path('tests/test_smoke.py', run_name='__main__')\""
   },
   "keywords": [],
   "author": "",

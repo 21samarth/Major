@@ -19,4 +19,4 @@ from app import routes, models
 
 @login.user_loader
 def load_user(id):
-    return models.User.query.get(int(id))
+    return db.session.get(models.User, int(id))

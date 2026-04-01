@@ -16,9 +16,33 @@
                     {{ form.faculty.label(class="form-label") }}
                     {{ form.faculty(class="form-select") }}
                 </div>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        {{ form.subject_code.label(class="form-label") }}
+                        {{ form.subject_code(class="form-control", placeholder="BT 101") }}
+                    </div>
+                    <div class="col-md-8">
+                        {{ form.subject_name.label(class="form-label") }}
+                        {{ form.subject_name(class="form-control", placeholder="Engineering Chemistry") }}
+                    </div>
+                </div>
                 <div class="mb-3">
                     {{ form.status.label(class="form-label") }}
                     {{ form.status(class="form-select") }}
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        {{ form.assignment_dues.label(class="form-label") }}
+                        {{ form.assignment_dues(class="form-control", placeholder="Approved") }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.lab_dues.label(class="form-label") }}
+                        {{ form.lab_dues(class="form-control", placeholder="Approved") }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.quiz_dues.label(class="form-label") }}
+                        {{ form.quiz_dues(class="form-control", placeholder="Pending") }}
+                    </div>
                 </div>
                 <div class="mb-3">
                     {{ form.github_link.label(class="form-label") }}

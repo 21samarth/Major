@@ -16,6 +16,10 @@
             <div class="row g-3">
                 <div class="col-md-6">
                     <div class="mb-3">
+                        <div class="text-muted small">Subject</div>
+                        <div class="fw-semibold">{{ nodues.subject_label }}</div>
+                    </div>
+                    <div class="mb-3">
                         <div class="text-muted small">Student</div>
                         <div class="fw-semibold">{{ nodues.student.user.username if nodues.student and nodues.student.user else 'N/A' }}</div>
                     </div>
@@ -35,6 +39,12 @@
                     <div class="mb-3">
                         <div class="text-muted small">Faculty</div>
                         <div class="fw-semibold">{{ nodues.faculty.user.username if nodues.faculty and nodues.faculty.user else 'N/A' }}</div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="text-muted small">Current Dues</div>
+                        <div class="fw-semibold">Assignment / Presentation: {{ nodues.assignment_dues or nodues.status }}</div>
+                        <div class="fw-semibold">Lab File / Report: {{ nodues.lab_dues or nodues.status }}</div>
+                        <div class="fw-semibold">Quiz / Mini Project: {{ nodues.quiz_dues or nodues.status }}</div>
                     </div>
                     <div class="mb-3">
                         <div class="text-muted small">GitHub Link</div>

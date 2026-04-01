@@ -18,9 +18,10 @@ from app.forms import (
     CommentForm,
     LoginForm,
     NoDuesForm,
+    PdfTemplateSettingsForm,
     RegistrationForm,
 )
-from app.models import Faculty, NoDues, NoDuesComment, Student, User
+from app.models import Faculty, NoDues, NoDuesComment, PdfTemplateSettings, Student, User
 from app.pdf_generator import generate_nodues_pdf
 
 ALLOWED_UPLOAD_EXTENSIONS = {"pdf", "png", "jpg", "jpeg", "doc", "docx"}
@@ -49,6 +50,22 @@ def _normalize_http_url(value):
     if value.startswith(("http://", "https://")):
         return value
     return f"https://{value}"
+
+
+def _clean_optional_text(value):
+    if value is None:
+        return None
+    value = value.strip()
+    return value or None
+
+
+def _get_pdf_template_settings():
+    settings = PdfTemplateSettings.query.order_by(PdfTemplateSettings.id.asc()).first()
+    if settings is None:
+        settings = PdfTemplateSettings.with_defaults()
+        db.session.add(settings)
+        db.session.commit()
+    return settings
 
 
 def _username_taken(username, exclude_user_id=None):
@@ -190,6 +207,8 @@ def apply_nodues():
         nodues = NoDues(
             student_id=student.id,
             faculty_id=form.faculty.data,
+            subject_code=form.subject_code.data.strip(),
+            subject_name=form.subject_name.data.strip(),
             file_path=safe_name,
             github_link=_normalize_http_url(form.github_link.data),
             final_description=form.final_description.data.strip(),
@@ -244,7 +263,7 @@ def faculty_open_nodues():
     if faculty is None:
         abort(403)
 
-    nodues = NoDues.query.get_or_404(nodues_id)
+    nodues = db.get_or_404(NoDues, nodues_id)
     if nodues.faculty_id != faculty.id:
         abort(403)
 
@@ -256,7 +275,7 @@ def _review_nodues_request(nodues_id, status):
     if faculty is None:
         abort(403)
 
-    nodues = NoDues.query.get_or_404(nodues_id)
+    nodues = db.get_or_404(NoDues, nodues_id)
     if nodues.faculty_id != faculty.id:
         abort(403)
 
@@ -293,7 +312,7 @@ def reject_nodues(nodues_id):
 @app.route("/nodues/<int:nodues_id>", methods=["GET", "POST"])
 @login_required
 def nodues_detail(nodues_id):
-    nodues = NoDues.query.get_or_404(nodues_id)
+    nodues = db.get_or_404(NoDues, nodues_id)
     back_url = url_for("dashboard")
 
     if current_user.role == "student":
@@ -337,7 +356,7 @@ def nodues_detail(nodues_id):
 @app.route("/nodues/<int:nodues_id>/pdf")
 @login_required
 def nodues_pdf(nodues_id):
-    nodues = NoDues.query.get_or_404(nodues_id)
+    nodues = db.get_or_404(NoDues, nodues_id)
 
     if current_user.role == "student":
         student = Student.query.filter_by(user_id=current_user.id).first()
@@ -353,13 +372,24 @@ def nodues_pdf(nodues_id):
         abort(403)
 
     comments = nodues.comments.order_by(NoDuesComment.created_at.asc(), NoDuesComment.id.asc()).all()
-    pdf_bytes = generate_nodues_pdf(nodues, comments)
+    student_rows = (
+        NoDues.query.filter_by(student_id=nodues.student_id)
+        .order_by(NoDues.subject_code.asc(), NoDues.subject_name.asc(), NoDues.id.asc())
+        .all()
+    )
+    settings = _get_pdf_template_settings()
+    pdf_bytes = generate_nodues_pdf(
+        nodues=nodues,
+        student_rows=student_rows,
+        comments=comments,
+        settings=settings,
+    )
 
     return send_file(
         BytesIO(pdf_bytes),
         mimetype="application/pdf",
         as_attachment=True,
-        download_name=f"nodues_{nodues.id}.pdf",
+        download_name=f"nodues_{nodues.student.enrollment_no if nodues.student else nodues.id}.pdf",
     )
 
 
@@ -368,6 +398,22 @@ def nodues_pdf(nodues_id):
 @role_required("admin")
 def admin_index():
     return redirect(url_for("admin_nodues"))
+
+
+@app.route("/admin/pdf-template", methods=["GET", "POST"])
+@login_required
+@role_required("admin")
+def admin_pdf_template():
+    settings = _get_pdf_template_settings()
+    form = PdfTemplateSettingsForm(obj=settings)
+
+    if form.validate_on_submit():
+        form.populate_obj(settings)
+        db.session.commit()
+        flash("PDF template updated successfully.")
+        return redirect(url_for("admin_pdf_template"))
+
+    return render_template("admin/pdf_template.html", title="PDF Template", form=form)
 
 
 @app.route("/admin/students")
@@ -421,7 +467,7 @@ def admin_create_student():
 @login_required
 @role_required("admin")
 def admin_edit_student(student_id):
-    student = Student.query.get_or_404(student_id)
+    student = db.get_or_404(Student, student_id)
     form = AdminStudentForm()
 
     if request.method == "GET":
@@ -475,7 +521,7 @@ def admin_delete_student(student_id):
     if not form.validate_on_submit():
         abort(400)
 
-    student = Student.query.get_or_404(student_id)
+    student = db.get_or_404(Student, student_id)
     user = student.user
 
     for nd in NoDues.query.filter_by(student_id=student.id).all():
@@ -532,7 +578,7 @@ def admin_create_faculty():
 @login_required
 @role_required("admin")
 def admin_edit_faculty(faculty_id):
-    faculty = Faculty.query.get_or_404(faculty_id)
+    faculty = db.get_or_404(Faculty, faculty_id)
     form = AdminFacultyForm()
 
     if request.method == "GET":
@@ -579,7 +625,7 @@ def admin_delete_faculty(faculty_id):
     if not form.validate_on_submit():
         abort(400)
 
-    faculty = Faculty.query.get_or_404(faculty_id)
+    faculty = db.get_or_404(Faculty, faculty_id)
     user = faculty.user
 
     for nd in NoDues.query.filter_by(faculty_id=faculty.id).all():
@@ -631,7 +677,12 @@ def admin_create_nodues():
         nodues = NoDues(
             student_id=form.student.data,
             faculty_id=form.faculty.data,
+            subject_code=form.subject_code.data.strip(),
+            subject_name=form.subject_name.data.strip(),
             status=form.status.data,
+            assignment_dues=_clean_optional_text(form.assignment_dues.data),
+            lab_dues=_clean_optional_text(form.lab_dues.data),
+            quiz_dues=_clean_optional_text(form.quiz_dues.data),
             file_path=file_name,
             github_link=_normalize_http_url(form.github_link.data),
             final_description=(form.final_description.data or "").strip() or None,
@@ -648,7 +699,7 @@ def admin_create_nodues():
 @login_required
 @role_required("admin")
 def admin_edit_nodues(nodues_id):
-    nodues = NoDues.query.get_or_404(nodues_id)
+    nodues = db.get_or_404(NoDues, nodues_id)
     student_choices = [(s.id, s.user.username) for s in Student.query.order_by(Student.id).all() if s.user]
     faculty_choices = [(f.id, f.user.username) for f in Faculty.query.order_by(Faculty.id).all() if f.user]
     if not student_choices or not faculty_choices:
@@ -662,14 +713,24 @@ def admin_edit_nodues(nodues_id):
     if request.method == "GET":
         form.student.data = nodues.student_id
         form.faculty.data = nodues.faculty_id
+        form.subject_code.data = nodues.subject_code or ""
+        form.subject_name.data = nodues.subject_name or ""
         form.status.data = nodues.status
+        form.assignment_dues.data = nodues.assignment_dues or ""
+        form.lab_dues.data = nodues.lab_dues or ""
+        form.quiz_dues.data = nodues.quiz_dues or ""
         form.github_link.data = nodues.github_link or ""
         form.final_description.data = nodues.final_description or ""
 
     if form.validate_on_submit():
         nodues.student_id = form.student.data
         nodues.faculty_id = form.faculty.data
+        nodues.subject_code = form.subject_code.data.strip()
+        nodues.subject_name = form.subject_name.data.strip()
         nodues.status = form.status.data
+        nodues.assignment_dues = _clean_optional_text(form.assignment_dues.data)
+        nodues.lab_dues = _clean_optional_text(form.lab_dues.data)
+        nodues.quiz_dues = _clean_optional_text(form.quiz_dues.data)
         nodues.github_link = _normalize_http_url(form.github_link.data)
         nodues.final_description = (form.final_description.data or "").strip() or None
         if form.file.data and form.file.data.filename:
@@ -696,7 +757,7 @@ def admin_delete_nodues(nodues_id):
     if not form.validate_on_submit():
         abort(400)
 
-    nodues = NoDues.query.get_or_404(nodues_id)
+    nodues = db.get_or_404(NoDues, nodues_id)
     db.session.delete(nodues)
     db.session.commit()
     flash("No dues request deleted successfully.")

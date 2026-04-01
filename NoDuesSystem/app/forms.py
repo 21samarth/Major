@@ -30,6 +30,8 @@ class RegistrationForm(FlaskForm):
 
 class NoDuesForm(FlaskForm):
     faculty = SelectField('Faculty', coerce=int, validators=[DataRequired()])
+    subject_code = StringField("Subject Code", validators=[DataRequired(), Length(max=50)])
+    subject_name = StringField("Subject Name", validators=[DataRequired(), Length(max=200)])
     github_link = StringField("GitHub Link", validators=[DataRequired(), Length(max=500)])
     final_description = TextAreaField("Final Description", validators=[DataRequired(), Length(max=2000)])
     file = FileField('File', validators=[FileRequired()])
@@ -48,11 +50,16 @@ class CommentForm(FlaskForm):
 class AdminNoDuesEditForm(FlaskForm):
     student = SelectField('Student', coerce=int, validators=[DataRequired()])
     faculty = SelectField('Faculty', coerce=int, validators=[DataRequired()])
+    subject_code = StringField("Subject Code", validators=[DataRequired(), Length(max=50)])
+    subject_name = StringField("Subject Name", validators=[DataRequired(), Length(max=200)])
     status = SelectField(
         'Status',
         choices=[('Pending', 'Pending'), ('Approved', 'Approved'), ('Rejected', 'Rejected')],
         validators=[DataRequired()],
     )
+    assignment_dues = StringField("Assignment / Presentation", validators=[Optional(), Length(max=120)])
+    lab_dues = StringField("Lab File / Report", validators=[Optional(), Length(max=120)])
+    quiz_dues = StringField("Quiz / Mini Project", validators=[Optional(), Length(max=120)])
     github_link = StringField("GitHub Link", validators=[Optional(), Length(max=500)])
     final_description = TextAreaField("Final Description", validators=[Optional(), Length(max=2000)])
     file = FileField('Replace File (Optional)', validators=[Optional()])
@@ -85,12 +92,36 @@ class AdminFacultyForm(FlaskForm):
 class AdminNoDuesCreateForm(FlaskForm):
     student = SelectField('Student', coerce=int, validators=[DataRequired()])
     faculty = SelectField('Faculty', coerce=int, validators=[DataRequired()])
+    subject_code = StringField("Subject Code", validators=[DataRequired(), Length(max=50)])
+    subject_name = StringField("Subject Name", validators=[DataRequired(), Length(max=200)])
     status = SelectField(
         'Status',
         choices=[('Pending', 'Pending'), ('Approved', 'Approved'), ('Rejected', 'Rejected')],
         validators=[DataRequired()],
     )
+    assignment_dues = StringField("Assignment / Presentation", validators=[Optional(), Length(max=120)])
+    lab_dues = StringField("Lab File / Report", validators=[Optional(), Length(max=120)])
+    quiz_dues = StringField("Quiz / Mini Project", validators=[Optional(), Length(max=120)])
     github_link = StringField("GitHub Link", validators=[Optional(), Length(max=500)])
     final_description = TextAreaField("Final Description", validators=[Optional(), Length(max=2000)])
     file = FileField('File (Optional)', validators=[Optional()])
     submit = SubmitField('Create')
+
+
+class PdfTemplateSettingsForm(FlaskForm):
+    institution_name = StringField('Institution Name', validators=[DataRequired(), Length(max=200)])
+    department_name = StringField('Department Name', validators=[DataRequired(), Length(max=200)])
+    form_title = StringField('Form Title', validators=[DataRequired(), Length(max=200)])
+    session_line = StringField('Session Line', validators=[DataRequired(), Length(max=120)])
+    set_line = StringField('Set Line', validators=[DataRequired(), Length(max=120)])
+    course_line = StringField('Course Line', validators=[DataRequired(), Length(max=120)])
+    student_name_label = StringField('Student Label', validators=[DataRequired(), Length(max=80)])
+    enrollment_label = StringField('Enrollment Label', validators=[DataRequired(), Length(max=80)])
+    dues_heading = StringField('Dues Heading', validators=[DataRequired(), Length(max=80)])
+    subject_header = StringField('Subject Column', validators=[DataRequired(), Length(max=80)])
+    faculty_header = StringField('Faculty Column', validators=[DataRequired(), Length(max=80)])
+    assignment_header = StringField('Assignment Column', validators=[DataRequired(), Length(max=80)])
+    lab_header = StringField('Lab Column', validators=[DataRequired(), Length(max=80)])
+    quiz_header = StringField('Quiz Column', validators=[DataRequired(), Length(max=80)])
+    footer_label = StringField('Footer Label', validators=[DataRequired(), Length(max=120)])
+    submit = SubmitField('Save Template')

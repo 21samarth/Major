@@ -7,6 +7,7 @@
         </div>
         <div class="card-body">
             <div class="d-flex justify-content-end mb-3">
+                <a href="{{ url_for('admin_pdf_template') }}" class="btn btn-outline-primary me-2">PDF Template</a>
                 <a href="{{ url_for('admin_create_nodues') }}" class="btn btn-success">Add No Dues</a>
             </div>
             {% if nodues %}
@@ -16,6 +17,7 @@
                         <tr>
                             <th scope="col">ID</th>
                             <th scope="col">Student</th>
+                            <th scope="col">Subject</th>
                             <th scope="col">Faculty</th>
                             <th scope="col">Status</th>
                             <th scope="col">File</th>
@@ -27,6 +29,7 @@
                         <tr>
                             <td>{{ nd.id }}</td>
                             <td>{{ nd.student.user.username if nd.student and nd.student.user else 'N/A' }}</td>
+                            <td>{{ nd.subject_label }}</td>
                             <td>{{ nd.faculty.user.username if nd.faculty and nd.faculty.user else 'N/A' }}</td>
                             <td>{{ nd.status }}</td>
                             <td>
